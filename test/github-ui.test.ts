@@ -51,6 +51,17 @@ test('detail checks ignore npm and share the coordinator GitHub provider', async
   await f.updater.dispose();
 });
 
+test('detail checks offer a confirmation for a bundle with an existing error', async () => {
+  const f = fixture();
+  f.bundles = [{ ...gitBundle, error: { code: 'invalid-bundle' } }];
+  const checked = await f.ui.check('git-plugin');
+  assert.equal(f.checks, 1);
+  assert.equal(checked?.result.status, 'pinned');
+  assert.ok(checked?.confirmation);
+  assert.deepEqual(f.calls, []);
+  await f.updater.dispose();
+});
+
 test('release attachments use the shared release provider and exact target plan', async () => {
   const f = fixture();
   const described = await f.ui.describe('release-plugin');

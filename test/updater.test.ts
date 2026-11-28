@@ -73,6 +73,19 @@ test('explicit acknowledgement is mandatory and plans are single use', async () 
   assert.throws(() => f.updater.apply(plan.id, true), /missing or expired/);
 });
 
+test('a bundle error permits an update but changes invalidate its confirmation', async () => {
+  const f = fixture();
+  f.bundles = [{ ...f.bundles[0]!, error: { code: 'invalid-bundle' } }];
+  const stale = await prepare(f.updater, 'plugin');
+  f.bundles = [{ ...f.bundles[0]!, error: { code: 'different-error' } }];
+  await assert.rejects(f.updater.apply(stale.id, true), /stale/);
+  assert.deepEqual(f.calls, []);
+  const plan = await prepare(f.updater, 'plugin');
+  assert.equal((await f.updater.apply(plan.id, true)).status, 'updated');
+  assert.deepEqual(f.calls.map(call => call[0]), ['remove', 'install']);
+  await f.updater.dispose();
+});
+
 test('expiry, package changes, and registry changes invalidate a plan before writes', async () => {
   let now = 1000;
   const f = fixture({ now: () => now, planTtlMs: 100 });

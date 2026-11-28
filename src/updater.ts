@@ -45,7 +45,6 @@ function skipReason(bundle: InstalledBundle): Message | undefined {
   if (!bundle.installed) return { key: 'msg.unavailable' };
   if (bundle.availability === 'missing') return { key: 'msg.filesUnavailable' };
   if (!bundle.removable || bundle.readOnlyReason) return { key: 'msg.protected' };
-  if (bundle.error) return { key: 'msg.broken' };
   return undefined;
 }
 function failureMessage(error: unknown): { message: string; detail?: Message } {
