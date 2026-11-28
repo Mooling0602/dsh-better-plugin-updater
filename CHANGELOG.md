@@ -13,6 +13,12 @@ Release notes for this DSH plugin bundle. Version sections are ordered newest fi
 
 **full_changelog!**
 
+## 0.1.4
+
+### Fixes
+
+- Allow update checks and updates for installed bundles with existing errors, in commit ed8f394.
+
 ## 0.1.3
 
 ### Fixes
