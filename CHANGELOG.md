@@ -13,6 +13,12 @@ Release notes for this DSH plugin bundle. Version sections are ordered newest fi
 
 **full_changelog!**
 
+## 0.1.5
+
+### Compatibility
+
+- Admit DSH versions from 0.2.3-alpha.2 up to, but not including, 0.4.0 prereleases; CI verifies installation, Host activation and inventory on published compatible versions, including 0.3.0-alpha.1, in commit acfd899.
+
 ## 0.1.4
 
 ### Fixes
