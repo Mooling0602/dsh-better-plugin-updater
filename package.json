@@ -1,6 +1,6 @@
 {
   "name": "dsh-better-plugin-updater",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Manual multi-source update checks and update plans for DeepSeek Harness plugin bundles.",
   "license": "MIT",
   "type": "module",

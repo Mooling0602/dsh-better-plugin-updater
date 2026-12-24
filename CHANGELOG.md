@@ -13,6 +13,12 @@ Release notes for this DSH plugin bundle. Version sections are ordered newest fi
 
 **full_changelog!**
 
+## 0.1.6
+
+### Compatibility
+
+- Admit DSH 0.4 and resolve its colon-delimited Remote service keys alongside the dotted keys used by earlier supported releases; CI verifies installation, Host activation and inventory on published compatible versions, including 0.4.0-alpha.1, in commit 0db5e21.
+
 ## 0.1.5
 
 ### Compatibility
