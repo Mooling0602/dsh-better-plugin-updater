@@ -20,7 +20,7 @@ type HostInner = {
 };
 type ClientBridge = { mountGitHubUpdate(context: { inject(dependencies: readonly string[], callback: (inner: HostInner) => void): void }): void };
 
-async function fixture(mount: (contribution: Contribution) => Promise<() => Promise<void>>) {
+async function fixture(mount: (contribution: Contribution) => Promise<() => Promise<void>>, uiKey = 'remote:betterPluginUpdaterUi') {
   const source = await readFile(new URL('../dist/client.js', import.meta.url), 'utf8');
   let client: ClientBridge | undefined;
   const jsx = (type: unknown, props: unknown) => ({ type, props });
@@ -49,7 +49,7 @@ async function fixture(mount: (contribution: Contribution) => Promise<() => Prom
   };
   const inner = {
     slots, locale,
-    get(name: string) { if (name === 'remote') return { $mount: mount, $on() { return () => {}; } }; if (name === 'remote.betterPluginUpdaterUi') return service; return undefined; },
+    get(name: string) { if (name === 'remote') return { $mount: mount, $on() { return () => {}; } }; if (name === uiKey) return service; return undefined; },
     effect(callback: () => () => void) { disposeEffect = callback(); return disposeEffect; },
   };
   if (!client) throw new Error('The client factory did not run.');
@@ -92,4 +92,11 @@ test('a late remote mount is withdrawn without installing a stale section', asyn
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(f.registration, undefined);
   assert.equal(unmounted, 1);
+});
+
+test('GitHub detail resolves the pre-0.4 UI Remote service key', async () => {
+  const f = await fixture(async () => async () => {}, 'remote.betterPluginUpdaterUi');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(f.registration?.options.inject().remote, f.service);
+  f.dispose();
 });

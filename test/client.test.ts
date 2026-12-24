@@ -155,18 +155,36 @@ test('teardown restores accessors and cached wrappers become inert without undoi
   assert.equal(f.calls.at(-1)!.args[1], '/plugin-updater help');
 });
 
-test('real Cordis Client lifecycle installs the bridge and unloads it cleanly', async () => {
+test('real Cordis Client lifecycle installs the bridge for both command service keys and unloads it cleanly', async () => {
+  for (const key of ['remote.commands', 'remote:commands']) {
+    const ctx = new Context();
+    const f = remote();
+    ctx.provide(key, f.commands);
+    ctx.provide('locale', { getSnapshot() { return { active: 'zh' }; } });
+    const fiber = ctx.plugin(client);
+    await fiber.await();
+    await f.commands.execute('s', '/plugin-updater help');
+    assert.match(f.calls.at(-1)!.args[1], /--client-lang zh$/);
+    await fiber.dispose();
+    await f.commands.execute('s', '/plugin-updater help');
+    assert.equal(f.calls.at(-1)!.args[1], '/plugin-updater help');
+  }
+});
+
+test('both command service keys install one bridge', async () => {
   const ctx = new Context();
-  const f = remote();
-  ctx.provide('remote.commands', f.commands);
+  const a = remote();
+  const b = remote();
+  ctx.provide('remote:commands', a.commands);
+  ctx.provide('remote.commands', b.commands);
   ctx.provide('locale', { getSnapshot() { return { active: 'zh' }; } });
   const fiber = ctx.plugin(client);
   await fiber.await();
-  await f.commands.execute('s', '/plugin-updater help');
-  assert.match(f.calls.at(-1)!.args[1], /--client-lang zh$/);
+  await a.commands.execute('s', '/plugin-updater help');
+  await b.commands.execute('s', '/plugin-updater help');
+  const adapted = [a, b].filter(item => /--client-lang zh$/.test(String(item.calls.at(-1)?.args[1])));
+  assert.equal(adapted.length, 1);
   await fiber.dispose();
-  await f.commands.execute('s', '/plugin-updater help');
-  assert.equal(f.calls.at(-1)!.args[1], '/plugin-updater help');
 });
 
 test('packaged browser factory is self-contained and declares a discoverable Client entry', async () => {
@@ -176,7 +194,7 @@ test('packaged browser factory is self-contained and declares a discoverable Cli
   assert.equal(loaded.id, 'dsh-better-plugin-updater');
   const exported = loaded.factory(() => { throw new Error('Unexpected browser dependency'); });
   assert.equal(typeof exported.apply, 'function');
-  assert.deepEqual(Array.from(exported.inject), ['locale', 'remote.commands']);
+  assert.deepEqual(Array.from(exported.inject), ['locale']);
   const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')) as { exports: Record<string, { browser: string }>; dsh: { client: { immediately: boolean; platform: string } }; scripts: Record<string, string | undefined>; files: string[] };
   assert.equal(pkg.exports['./client']!.browser, './dist/client.js');
   assert.equal(pkg.dsh.client.immediately, true);

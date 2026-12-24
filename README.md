@@ -9,7 +9,7 @@ It uses DSH's plugin manager to change packages. Open a GitHub-sourced plugin's 
 ## Requirements
 
 - Node.js 24.22.3 or later in the 24.x series, or 26.13.1 or later.
-- DSH `>=0.2.3-alpha.2 <0.4.0-0` with a managed profile in the Web app, the desktop app or the terminal. CI verifies installation, Host activation and inventory on published compatible versions, including 0.3.0-alpha.1. It does not verify browser rendering or actual updates.
+- DSH `>=0.2.3-alpha.2 <0.5.0-0` with a managed profile in the Web app, the desktop app or the terminal. CI verifies installation, Host activation and inventory on published compatible versions, including 0.4.0-alpha.1. It does not verify browser rendering or actual updates.
 
 ## Install
 

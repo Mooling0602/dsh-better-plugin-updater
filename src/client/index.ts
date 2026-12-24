@@ -66,7 +66,7 @@ export function installLanguageBridge(commands: object, activeLanguage: () => un
   };
 }
 
-export const inject = ['locale', 'remote.commands'];
+export const inject = ['locale'];
 
 /** Host entry id this bundle owns in the profile, the settings namespace it serves. */
 export const ENTRY_ID = 'better-plugin-updater';
@@ -159,7 +159,7 @@ export function mountGitHubUpdate(ctx: Context): void {
       }, GitHubUpdateDialog));
       releaseSlot = inner.slots.inject('plugins.detail.section', () => inner.slots.register({
         name: 'plugins.detail.section', id: `${BUNDLE_NAME}.github-update`,
-        inject: () => ({ remote: inner.get('remote.betterPluginUpdaterUi'), locale: inner.locale, events, dialog }),
+        inject: () => ({ remote: inner.get('remote:betterPluginUpdaterUi') ?? inner.get('remote.betterPluginUpdaterUi'), locale: inner.locale, events, dialog }),
       }, GitHubUpdateView));
     }).catch(error => { if (active) console.warn('GitHub update controls are unavailable:', error); });
     return () => { active = false; releaseSlot?.(); releaseOverlay?.(); removeStyles?.(); if (releaseRemote) void releaseRemote(); };
@@ -167,12 +167,23 @@ export function mountGitHubUpdate(ctx: Context): void {
 }
 
 export function apply(ctx: Context): void {
-  const commands = ctx.get('remote.commands') as object | undefined;
   const locale = ctx.get('locale') as ClientLocale | undefined;
   // The settings page is the primary surface, so a Host missing the command wire must not cost it.
   mountSettingsPage(ctx);
   mountRepositoryLink(ctx);
   mountGitHubUpdate(ctx);
-  if (!commands || !locale) return;
-  ctx.effect(() => installLanguageBridge(commands, () => locale.getSnapshot().active));
+  if (!locale) return;
+  let bridgeRelease: (() => void) | undefined;
+  for (const key of ['remote:commands', 'remote.commands']) {
+    ctx.inject([key], inner => inner.effect(() => {
+      if (bridgeRelease) return () => {};
+      const commands = inner.get(key) as object | undefined;
+      if (!commands) return () => {};
+      bridgeRelease = installLanguageBridge(commands, () => locale.getSnapshot().active);
+      return () => {
+        bridgeRelease?.();
+        bridgeRelease = undefined;
+      };
+    }, 'dsh-better-plugin-updater: command-language bridge'));
+  }
 }
