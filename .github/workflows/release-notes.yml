@@ -48,7 +48,7 @@ jobs:
         with:
           ref: ${{ inputs.ref || 'main' }}
           path: notes-source
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - name: Validate the inputs
